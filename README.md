@@ -17,11 +17,13 @@ A Raspberry Pi 4 recognizes enrolled residents at the door. When a visitor rings
 
 ## Android app
 
-| Door controls | Visitor alerts | Face enrollment |
-| :---: | :---: | :---: |
-| ![Dashboard with a locked door and a pending approval](docs/assets/dashboard.png) | ![Doorbell and camera alerts with approval and rejection controls](docs/assets/alerts.png) | ![Admin enrollment screen with the camera idle](docs/assets/enrollment.png) |
+<p align="center">
+  <a href="docs/assets/dashboard.png"><img src="docs/assets/dashboard.png" width="32%" alt="Dashboard with a locked door and a pending approval"></a>
+  <a href="docs/assets/alerts.png"><img src="docs/assets/alerts.png" width="32%" alt="Doorbell and camera alerts with approval and rejection controls"></a>
+  <a href="docs/assets/enrollment.png"><img src="docs/assets/enrollment.png" width="32%" alt="Admin enrollment screen with the camera idle"></a>
+</p>
 
-*Screens rendered from the Flutter widgets with sample data and a fallback font. No visitor photos are included.*
+*Door controls, visitor alerts and face enrollment. Select a preview to enlarge it. These Flutter screens use sample data and contain no visitor photos.*
 
 **Members and admins** can control the lock, decide on alerts and view enrolled people and activity logs. **Admins** can enroll faces and manage accounts. The system supports up to two admins.
 

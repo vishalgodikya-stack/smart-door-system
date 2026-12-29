@@ -84,12 +84,22 @@ PY
 
 The setup script creates `.env` with two independent random secrets. It stops if the file already exists. For an existing installation, check `SECRET_KEY` and `BACKEND_TOKEN` against [the template](backend/.env.example) and replace any example values. For a new database, set `ADMIN1_USERNAME` and `ADMIN1_PASSWORD`. Leave both second-admin fields blank unless needed. Changing seed values does not update existing passwords.
 
-Keep `API_URL=http://127.0.0.1:8000` for the watcher. Set `BASE_URL` to the private HTTPS origin that the phone can reach. Keep the default SQLite file `backend/smart_door.db` because the watcher looks for it directly. For push notifications, place the private Firebase service account file at `backend/firebase-service-account.json`.
+Keep `API_URL=http://127.0.0.1:8000` for the watcher. Keep the default SQLite file `backend/smart_door.db` because the watcher looks for it directly. For push notifications, place the private Firebase service account file at `backend/firebase-service-account.json`.
 
 </details>
 
 <details>
-<summary><strong>2. Start the API and camera watcher</strong></summary>
+<summary><strong>2. Connect the Pi and phone with Tailscale</strong></summary>
+
+1. Install Tailscale on the [Pi](https://tailscale.com/docs/install/linux) and [Android phone](https://tailscale.com/docs/install/android). Run `sudo tailscale up` on the Pi and follow the sign-in link.
+2. Connect the phone to the same Tailscale network. Invite additional residents under **Users** and verify the devices under [**Machines**](https://console.tailscale.com/admin/machines). Each resident also needs a Smart Door login.
+3. Under **DNS**, enable MagicDNS and HTTPS certificates. On the Pi, run `sudo tailscale serve --bg 8000` and check `tailscale serve status` for **tailnet only**.
+4. Use the HTTPS URL from [Serve](https://tailscale.com/docs/features/tailscale-serve) without a trailing slash for both `BASE_URL` in `backend/.env` and Flutter’s `API_BASE_URL`. Keep Tailscale connected during enrollment. [Funnel](https://tailscale.com/docs/features/tailscale-funnel) exposes the service publicly.
+
+</details>
+
+<details>
+<summary><strong>3. Start the API and camera watcher</strong></summary>
 
 In the activated backend environment, start the server bound to loopback.
 
@@ -104,12 +114,12 @@ source .venv/bin/activate
 python -m dotenv -f .env run -- python face_recognition_module/face_watcher.py
 ```
 
-Check `http://127.0.0.1:8000/health` on the Pi. Configure [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) to forward private HTTPS traffic to that local server. Keep the Pi and phone on the same restricted tailnet.
+Check `http://127.0.0.1:8000/health` on the Pi. On the connected phone, open the private Serve URL with `/health` appended.
 
 </details>
 
 <details>
-<summary><strong>3. Build the Flutter Android app</strong></summary>
+<summary><strong>4. Build the Flutter Android app</strong></summary>
 
 Place the matching Firebase Android configuration at `smart_door_app/android/app/google-services.json`. From the repository root, replace the example origin with the same private HTTPS origin used for `BASE_URL`.
 

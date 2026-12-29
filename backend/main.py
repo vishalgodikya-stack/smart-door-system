@@ -13,7 +13,7 @@ import firebase_admin
 from firebase_admin import credentials
 
 from auth import decode_token, hash_password
-from database import DoorState, Invite, SessionLocal, User, create_tables
+from database import DoorState, SessionLocal, User, create_tables, engine
 from websocket_manager import manager
 
 from routers import auth_router, door_router, alerts_router, persons_router, users_router, media_router
@@ -21,8 +21,8 @@ from routers import auth_router, door_router, alerts_router, persons_router, use
 load_dotenv()
 
 IMAGES_DIR = os.getenv("IMAGES_DIR", "./images")
-ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@smartdoor.local")
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "changeme123")
+os.makedirs(IMAGES_DIR, exist_ok=True)
+os.makedirs("./known_faces", exist_ok=True)
 
 
 # ─── Firebase Init ──────────────────────────────────────────────────────────────
@@ -43,51 +43,100 @@ else:
     print("[FIREBASE] Warning: firebase-service-account.json not found. Push notifications disabled.")
 
 
+# ─── DB Migration ────────────────────────────────────────────────────────────────
+
+def migrate_database():
+    """Migrate legacy SQLite database schema to username-based auth and remove legacy tables."""
+    with engine.connect() as conn:
+        cols = [row[1] for row in conn.exec_driver_sql("PRAGMA table_info(users)").fetchall()]
+        if "email" in cols:
+            try:
+                conn.exec_driver_sql("UPDATE access_logs SET performed_by = NULL WHERE performed_by IN (SELECT id FROM users)")
+                conn.commit()
+            except Exception:
+                pass
+            conn.exec_driver_sql("DROP TABLE IF EXISTS users")
+            conn.commit()
+        try:
+            conn.exec_driver_sql("DROP TABLE IF EXISTS invites")
+            conn.commit()
+        except Exception:
+            pass
+
+    create_tables()
+
+    with engine.connect() as conn:
+        cols = [row[1] for row in conn.exec_driver_sql("PRAGMA table_info(users)").fetchall()]
+        if "username" not in cols:
+            conn.exec_driver_sql("ALTER TABLE users ADD COLUMN username VARCHAR(50)")
+            conn.commit()
+        if "is_logged_in" not in cols:
+            conn.exec_driver_sql("ALTER TABLE users ADD COLUMN is_logged_in BOOLEAN DEFAULT 0 NOT NULL")
+            conn.commit()
+
+        cols_alerts = [row[1] for row in conn.exec_driver_sql("PRAGMA table_info(alerts)").fetchall()]
+        if "alert_type" not in cols_alerts:
+            conn.exec_driver_sql("ALTER TABLE alerts ADD COLUMN alert_type VARCHAR(20) DEFAULT 'doorbell'")
+            conn.commit()
+
+
 # ─── Startup ─────────────────────────────────────────────────────────────────────
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Create tables and seed initial admin on startup."""
-    create_tables()
+    """Run DB migrations, purge legacy accounts, seed 2 initial admins on startup."""
+    migrate_database()
     os.makedirs(IMAGES_DIR, exist_ok=True)
     os.makedirs("./known_faces", exist_ok=True)
 
     db = SessionLocal()
     try:
-        # Seed admin account if not exists
-        if not db.query(User).filter(User.role == "admin").first():
-            admin = User(
-                name="System Admin",
-                email=ADMIN_EMAIL,
-                password_hash=hash_password(ADMIN_PASSWORD),
-                role="admin",
-                is_active=True,
-            )
-            db.add(admin)
+        # Purge legacy demo accounts
+        db.query(User).filter(
+            User.username.in_(["member@smartdoor.com", "admin@smartdoor.local", "viewer@smartdoor.com"])
+        ).delete(synchronize_session=False)
+        db.query(User).filter(User.name.in_(["System Admin", "Demo Member"])).delete(synchronize_session=False)
 
-        # Seed demo member if not exists
-        if not db.query(User).filter(User.email == "member@smartdoor.com").first():
-            member = User(
-                name="Demo Member",
-                email="member@smartdoor.com",
-                password_hash=hash_password("member123"),
-                role="member",
-                is_active=True,
-            )
-            db.add(member)
+        # Seed initial admins from environment variables (existing DB accounts are left untouched)
+        seed_admins = [
+            (os.getenv("ADMIN1_USERNAME", "").strip().lower(), os.getenv("ADMIN1_PASSWORD", "")),
+            (os.getenv("ADMIN2_USERNAME", "").strip().lower(), os.getenv("ADMIN2_PASSWORD", "")),
+        ]
+        for seed_username, seed_password in seed_admins:
+            if not seed_username or not seed_password:
+                continue
+            existing = db.query(User).filter(User.username == seed_username).first()
+            if not existing:
+                admin_count = db.query(User).filter(User.role == "admin").count()
+                if admin_count < 2:
+                    db.add(User(
+                        name=seed_username.capitalize(),
+                        username=seed_username,
+                        password_hash=hash_password(seed_password),
+                        role="admin",
+                        is_active=True,
+                        is_logged_in=False,
+                    ))
+                    db.flush()
+                    print(f"[STARTUP] Seeded admin: {seed_username}")
+            else:
+                existing.is_active = True
+                existing.role = "admin"
 
-        # Delete demo viewer if present, and migrate any other legacy viewer accounts or invites to member
-        db.query(User).filter(User.email == "viewer@smartdoor.com").delete()
-        db.query(User).filter(User.role == "viewer").update({"role": "member"})
-        db.query(Invite).filter(Invite.role == "viewer").update({"role": "member"})
+        active_admins = db.query(User).filter(User.role == "admin").count()
+        if active_admins == 0:
+            print("[STARTUP] Warning: No admin accounts exist. Set ADMIN1_USERNAME/ADMIN1_PASSWORD in .env.")
+
+        # Reset active login sessions on backend restart
+        db.query(User).update({User.is_logged_in: False})
 
         # Init door state if not exists
         if not db.query(DoorState).first():
             db.add(DoorState(id=1, status="locked"))
 
         db.commit()
-        print(f"[STARTUP] Admin account: {ADMIN_EMAIL}")
-        print("[STARTUP] Smart Door backend is ready ✅")
+        print(f"[STARTUP] Active admins: {active_admins}")
+        print("[STARTUP] Smart Door backend is ready [READY]")
     finally:
         db.close()
 
@@ -151,7 +200,7 @@ async def websocket_endpoint(websocket: WebSocket):
     """
     await manager.connect(websocket)
     try:
-        # Optionally authenticate via token in first message
+        # Note: /ws currently accepts connections without server-side token validation
         while True:
             data = await websocket.receive_text()
             # Echo heartbeat to keep connection alive

@@ -1,16 +1,15 @@
-# smart_door_app
+# SmartDoor Companion App (`smart_door_app`)
 
-A new Flutter project.
+Flutter mobile client for the **IoT Smart Door Security System**.
 
-## Getting Started
+## Setup & Build
 
-This project is a starting point for a Flutter application.
+1. Place your Firebase Android config at `android/app/google-services.json` (ignored by git).
+2. Install dependencies and build with your Raspberry Pi Tailscale URL:
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+flutter build apk --release --no-tree-shake-icons --dart-define=API_BASE_URL=https://your-pi-hostname.ts.net
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+See the root [README.md](../README.md) for backend setup, GPIO wiring, API endpoints, and Tailscale requirements.

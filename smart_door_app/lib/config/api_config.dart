@@ -1,9 +1,9 @@
 /// api_config.dart — Central configuration for API URL
-/// Change SERVER_URL to your Cloudflare Tunnel / Tailscale URL when deploying
+/// Pass --dart-define=API_BASE_URL=https://your-pi-hostname.ts.net when building
 library;
 
 class ApiConfig {
-  /// Production (Tailscale Funnel / HTTPS): https://your-pi-hostname.ts.net
+  /// Production (Tailscale HTTPS): set via --dart-define=API_BASE_URL=...
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'https://your-pi-hostname.ts.net',
@@ -18,8 +18,8 @@ class ApiConfig {
   static String get setupPin => '$httpBase/auth/setup-pin';
   static String get verifyPin => '$httpBase/auth/verify-pin';
   static String get setupTotp => '$httpBase/auth/setup-totp';
-  static String get verifyOtp => '$httpBase/auth/verify-otp';
-  static String get createInvite => '$httpBase/users/invite';
+  static String get logout => '$httpBase/auth/logout';
+  static String resetUserSession(int id) => '$httpBase/users/$id/reset-session';
 
   static String get doorStatus => '$httpBase/door/status';
   static String get doorLock => '$httpBase/door/lock';

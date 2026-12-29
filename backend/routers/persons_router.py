@@ -171,23 +171,33 @@ def scan_and_enroll_face(
 
     try:
         import face_recognition
+        import numpy as np
+        from PIL import Image
 
-        img = face_recognition.load_image_file(io.BytesIO(frame_bytes))
-        locations = face_recognition.face_locations(img)
+        pil_img = Image.open(io.BytesIO(frame_bytes))
+        width, height = pil_img.size
 
-        if len(locations) == 0:
+        # Downscale 2x for fast HOG face detection on Pi 4 CPU (~300ms vs ~2.5s)
+        small_img = pil_img.resize((width // 2, height // 2))
+        small_arr = np.array(small_img)
+        small_locations = face_recognition.face_locations(small_arr)
+
+        if len(small_locations) == 0:
             return {
                 "status": "positioning",
                 "message": "Positioning face — please look directly at the camera",
             }
 
-        if len(locations) > 1:
+        if len(small_locations) > 1:
             return {
                 "status": "positioning",
                 "message": "Multiple faces detected — only one person should be in front of the camera",
             }
 
-        top, right, bottom, left = locations[0]
+        s_top, s_right, s_bottom, s_left = small_locations[0]
+        top, right, bottom, left = s_top * 2, s_right * 2, s_bottom * 2, s_left * 2
+        locations = [(top, right, bottom, left)]
+
         face_height = bottom - top
         face_width = right - left
         if face_height < 60 or face_width < 60:
@@ -202,7 +212,8 @@ def scan_and_enroll_face(
                 "message": "Face detected! Scanning facial features — hold still...",
             }
 
-        encodings = face_recognition.face_encodings(img, locations)
+        img_arr = np.array(pil_img)
+        encodings = face_recognition.face_encodings(img_arr, locations)
         if not encodings:
             return {
                 "status": "positioning",

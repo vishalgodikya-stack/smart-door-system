@@ -7,7 +7,7 @@ import 'package:smart_door_app/config/api_config.dart';
 import 'package:smart_door_app/models/log_model.dart';
 
 void main() {
-  test('ApiConfig preserves Tailscale URL and defines live enrollment endpoints', () {
+  test('ApiConfig defines HTTPS base URL and live enrollment endpoints', () {
     expect(ApiConfig.baseUrl, 'https://your-pi-hostname.ts.net');
     expect(ApiConfig.enrollStart, 'https://your-pi-hostname.ts.net/persons/enroll/start');
     expect(ApiConfig.enrollStop, 'https://your-pi-hostname.ts.net/persons/enroll/stop');

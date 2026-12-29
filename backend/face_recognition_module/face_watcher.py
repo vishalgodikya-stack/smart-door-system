@@ -156,7 +156,7 @@ def main():
                 known_encodings, known_names = load_known_faces()
                 last_reload = time.time()
 
-            # Periodic reload every 5 minutes
+            # Periodic reload every RELOAD_INTERVAL seconds
             if time.time() - last_reload > RELOAD_INTERVAL:
                 known_encodings, known_names = load_known_faces()
                 last_reload = time.time()

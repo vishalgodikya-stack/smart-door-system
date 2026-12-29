@@ -11,6 +11,7 @@ python-dotenv==1.0.1
 websockets==12.0
 aiofiles==23.2.1
 firebase-admin==6.5.0
+requests>=2.31.0
 
 # --- Raspberry Pi only (comment out on Windows for dev) ---
 # RPi.GPIO==0.7.1

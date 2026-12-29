@@ -1,4 +1,4 @@
-// settings_screen.dart - App settings and server URL config
+// settings_screen.dart — App info, active connection details, and sign out
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,13 +35,18 @@ class SettingsScreen extends ConsumerWidget {
               CircleAvatar(
                 backgroundColor: AppColors.primary.withOpacity(0.2),
                 radius: 28,
-                child: Text(user?.name.substring(0, 1).toUpperCase() ?? 'U',
-                    style: const TextStyle(color: AppColors.primary, fontSize: 22, fontWeight: FontWeight.w700)),
+                child: Text(
+                  (user?.username.isNotEmpty == true
+                          ? user!.username[0]
+                          : (user?.name.isNotEmpty == true ? user!.name[0] : 'U'))
+                      .toUpperCase(),
+                  style: const TextStyle(color: AppColors.primary, fontSize: 22, fontWeight: FontWeight.w700),
+                ),
               ),
               const SizedBox(width: 16),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(user?.name ?? '', style: const TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w600)),
-                Text(user?.email ?? '', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                Text(user?.name.isNotEmpty == true ? user!.name : (user?.username ?? ''), style: const TextStyle(color: AppColors.textPrimary, fontSize: 17, fontWeight: FontWeight.w600)),
+                Text('@${user?.username ?? ''}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
               ])),
             ]),
           ),
@@ -62,7 +67,7 @@ class SettingsScreen extends ConsumerWidget {
           const _SectionHeader('About'),
           _InfoTile(label: 'App Version', value: '1.0.0', icon: Icons.info_outline_rounded, color: AppColors.textMuted),
           _InfoTile(label: 'Backend', value: 'FastAPI + SQLite (Self-hosted)', icon: Icons.storage_rounded, color: AppColors.textMuted),
-          _InfoTile(label: 'Real-time', value: 'WebSocket', icon: Icons.bolt_rounded, color: AppColors.textMuted),
+          _InfoTile(label: 'Real-time', value: 'WebSocket + FCM', icon: Icons.bolt_rounded, color: AppColors.textMuted),
           const SizedBox(height: 30),
 
           // Sign out

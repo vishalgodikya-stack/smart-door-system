@@ -20,7 +20,7 @@ BASE_URL = os.getenv("BASE_URL", "http://localhost:8000")
 
 @router.get("/{filename}")
 def serve_image(filename: str):
-    """Serve a visitor image file. (Unguessable UUID filename provides security)."""
+    """Serve a visitor or authorized person image file from IMAGES_DIR."""
     filepath = os.path.join(IMAGES_DIR, filename)
     if not os.path.exists(filepath):
         raise HTTPException(status_code=404, detail="Image not found")

@@ -22,7 +22,7 @@ try:
     import os
     DOOR_PIN = int(os.getenv("DOOR_GPIO_PIN", 18))
     GPIO.setmode(GPIO.BCM)
-    GPIO.setup(DOOR_PIN, GPIO.OUT, initial=GPIO.LOW)  # LOW = Locked (Relay OFF)
+    GPIO.setup(DOOR_PIN, GPIO.OUT, initial=GPIO.LOW)  # LOW = Locked (Solenoid OFF via TIP122)
     GPIO_AVAILABLE = True
     print(f"[GPIO] Door pin {DOOR_PIN} initialized")
 except (ImportError, RuntimeError):
@@ -42,9 +42,9 @@ async def _set_door(db: Session, status: str, user_id: int, user_name: str):
     if GPIO_AVAILABLE:
         import RPi.GPIO as GPIO
         if status == "unlocked":
-            GPIO.output(DOOR_PIN, GPIO.HIGH)  # Relay ON = Unlocked
+            GPIO.output(DOOR_PIN, GPIO.HIGH)  # Solenoid ON (TIP122) = Unlocked
         else:
-            GPIO.output(DOOR_PIN, GPIO.LOW)   # Relay OFF = Locked
+            GPIO.output(DOOR_PIN, GPIO.LOW)   # Solenoid OFF (TIP122) = Locked
 
     await manager.broadcast("door_status", {"status": status, "changed_by": user_name})
 

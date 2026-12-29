@@ -166,8 +166,8 @@ class _EnrollFaceTabState extends State<EnrollFaceTab> with WidgetsBindingObserv
       return;
     }
 
-    // 1. Live camera frame polling (~4 FPS over HTTPS)
-    _frameTimer = Timer.periodic(const Duration(milliseconds: 250), (_) async {
+    // 1. Live camera frame polling (~2.5 FPS over HTTPS)
+    _frameTimer = Timer.periodic(const Duration(milliseconds: 400), (_) async {
       if (!_isStreaming || _fetchingFrame || currentSession != _sessionToken) return;
       _fetchingFrame = true;
       try {
@@ -245,11 +245,18 @@ class _EnrollFaceTabState extends State<EnrollFaceTab> with WidgetsBindingObserv
         }
       } catch (e) {
         if (!mounted || !_isStreaming || currentSession != _sessionToken) return;
-        await _stopStream(
-          notifyBackend: true,
-          nextStatus: _EnrollStatus.failed,
-          nextMessage: 'Registration failed — $e',
-        );
+        final errStr = e.toString();
+        if (errStr.contains('TimeoutException') || errStr.contains('SocketException') || errStr.contains('ClientException')) {
+          setState(() {
+            _statusMessage = 'Communicating with camera — please hold still...';
+          });
+        } else {
+          await _stopStream(
+            notifyBackend: true,
+            nextStatus: _EnrollStatus.failed,
+            nextMessage: 'Registration failed — $e',
+          );
+        }
       } finally {
         _scanningFace = false;
       }

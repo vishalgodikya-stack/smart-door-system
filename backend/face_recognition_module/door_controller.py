@@ -1,12 +1,12 @@
 """
-door_controller.py — GPIO door relay control utilities
+door_controller.py — Standalone GPIO solenoid lock control utilities
 Raspberry Pi 4 — BCM pin numbering
 """
 import os
 import time
 
 DOOR_GPIO_PIN = int(os.getenv("DOOR_GPIO_PIN", 18))
-UNLOCKED_DURATION = int(os.getenv("DOOR_UNLOCK_DURATION", 5))  # seconds
+UNLOCKED_DURATION = int(os.getenv("DOOR_UNLOCK_DURATION", 5))  # seconds (API door_router defaults to 7s)
 
 try:
     import RPi.GPIO as GPIO
@@ -20,7 +20,7 @@ except (ImportError, RuntimeError):
 
 
 def unlock(duration_seconds: int = UNLOCKED_DURATION):
-    """Unlock the door relay for a set number of seconds, then re-lock."""
+    """Unlock the door lock for a set number of seconds, then re-lock."""
     if GPIO_AVAILABLE:
         GPIO.output(DOOR_GPIO_PIN, GPIO.HIGH)
         print(f"[DOOR] Unlocked for {duration_seconds}s")

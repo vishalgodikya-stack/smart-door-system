@@ -111,7 +111,7 @@ class ApiService {
           headers: await _headers,
           body: jsonEncode({'name': name, 'step': step}),
         )
-        .timeout(const Duration(seconds: 12));
+        .timeout(const Duration(seconds: 30));
     _check(resp);
     return jsonDecode(resp.body);
   }
@@ -128,14 +128,30 @@ class ApiService {
     return (jsonDecode(resp.body) as List).map((e) => UserModel.fromJson(e)).toList();
   }
 
-  Future<Map<String, dynamic>> createInvite(String role, {String? email}) async {
+  Future<UserModel> createUser({
+    required String username,
+    required String password,
+    required String role,
+  }) async {
     final resp = await http.post(
-      Uri.parse(ApiConfig.createInvite),
+      Uri.parse(ApiConfig.users),
       headers: await _headers,
-      body: jsonEncode({'role': role, 'email': email}),
+      body: jsonEncode({
+        'username': username,
+        'password': password,
+        'role': role,
+      }),
     );
     _check(resp);
-    return jsonDecode(resp.body);
+    return UserModel.fromJson(jsonDecode(resp.body));
+  }
+
+  Future<void> resetUserSession(int id) async {
+    final resp = await http.post(
+      Uri.parse(ApiConfig.resetUserSession(id)),
+      headers: await _headers,
+    );
+    _check(resp);
   }
 
   Future<void> deleteUser(int id) async {
@@ -179,6 +195,9 @@ class ApiService {
 
   // ─── Internal ────────────────────────────────────────────────────────────
   void _check(http.Response resp) {
+    if (resp.statusCode == 401) {
+      throw Exception('Session expired — please log out and log in again.');
+    }
     if (resp.statusCode >= 400) {
       String msg = 'Server error (${resp.statusCode})';
       try {

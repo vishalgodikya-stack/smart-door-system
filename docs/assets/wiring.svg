@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="502" viewBox="0 0 1200 502" role="img" aria-labelledby="title desc">
+  <title id="title">Smart door wiring, using BCM signal numbers</title>
+  <desc id="desc">GPIO 18 drives the TIP122 base via one kilohm. The collector switches the solenoid to ground. The flyback diode is across the solenoid, with the band at positive twelve volts. GPIO 23 reads the button and GPIO 24 drives the active buzzer.</desc>
+  <rect width="1200" height="502" rx="22" fill="#0b111c"/>
+  <g font-family="sans-serif" fill="#edf5ff">
+    <path d="M792 32v438" stroke="#30445b" stroke-width="2"/>
+    <text x="36" y="48" font-size="26" font-weight="bold">Solenoid driver</text>
+    <text x="826" y="48" font-size="26" font-weight="bold">Doorbell and buzzer</text>
+    <g fill="#acbed2" font-size="18">
+      <text x="36" y="80">Pin numbers refer to the Pi’s 40-pin header.</text>
+      <text x="826" y="80">BCM numbering</text>
+    </g>
+    <!-- Supply, winding, diode branch and collector node -->
+    <g fill="none" stroke-width="3" stroke-linejoin="round">
+      <path d="M368 120h268v49M466 120v51" stroke="#ffbd79"/>
+      <path d="M466 171c-34 0-34 20 0 20c-34 0-34 20 0 20c-34 0-34 20 0 20c-34 0-34 20 0 20" stroke="#dbebfb"/>
+      <path d="M466 251v49M466 272h170v-51" stroke="#dbebfb"/>
+      <path d="M636 165v21M615 186h42" stroke="#ffbd79"/>
+      <path d="M616 221l20-35 20 35z" stroke="#dbebfb" fill="#50748b"/>
+    </g>
+    <circle cx="466" cy="120" r="5" fill="#ffbd79"/>
+    <circle cx="466" cy="272" r="5" fill="#dbebfb"/>
+    <text x="282" y="127" fill="#ffbd79" font-size="21" font-weight="bold">+12 V</text>
+    <text x="305" y="204" font-size="22" font-weight="bold">Solenoid</text>
+    <text x="305" y="230" font-size="17" fill="#acbed2">Lock coil</text>
+    <text x="536" y="156" font-size="16" fill="#ffbd79">Cathode</text>
+    <path d="M602 151l20 28" stroke="#ffbd79" stroke-width="1.7"/>
+    <text x="668" y="201" font-size="20" font-weight="bold">1N4007</text>
+    <text x="668" y="224" font-size="16" fill="#acbed2">Flyback</text>
+    <!-- Driver block with explicit terminals -->
+    <rect x="367" y="300" width="201" height="107" rx="12" fill="#133449" stroke="#3aaaca" stroke-width="2"/>
+    <text x="427" y="362" font-size="23" font-weight="bold">TIP122</text>
+    <g fill="#8be3f2" font-size="17" font-weight="bold">
+      <text x="453" y="323">C2</text><text x="378" y="360">B1</text><text x="454" y="397">E3</text>
+    </g>
+    <rect x="36" y="275" width="168" height="189" rx="12" fill="#182637" stroke="#3e546b" stroke-width="1.5"/>
+    <text x="54" y="311" font-size="20" font-weight="bold">Pi header</text>
+    <text x="54" y="359" font-size="21" fill="#62ddef" font-weight="bold">GPIO 18</text>
+    <text x="54" y="385" font-size="17" fill="#acbed2">Pin 12</text>
+    <text x="54" y="444" font-size="18" fill="#cad9e7">GND · Pin 9</text>
+    <path d="M204 353h33l7-12 13 24 13-24 13 24 13-24 13 24 7-12h51" fill="none" stroke="#62ddef" stroke-linejoin="round" stroke-width="3"/>
+    <text x="249" y="325" font-size="21" fill="#62ddef">1 kΩ</text>
+    <path d="M204 438h538M466 407v31" fill="none" stroke="#a4bacf" stroke-width="3"/>
+    <circle cx="466" cy="438" r="5" fill="#dbebfb"/>
+    <text x="575" y="465" font-size="18" fill="#acbed2">12 V supply return</text>
+    <text x="239" y="465" font-size="18" fill="#acbed2">Common ground</text>
+    <!-- Input and output, both referenced to Pi ground -->
+    <g fill="#62ddef" font-size="22" font-weight="bold">
+      <text x="826" y="140">GPIO 23</text>
+      <text x="826" y="321">GPIO 24</text>
+    </g>
+    <g font-size="18" fill="#acbed2">
+      <text x="828" y="167">Pin 16</text><text x="828" y="348">Pin 18</text>
+      <text x="1086" y="167">Pin 14</text><text x="1086" y="348">Pin 20</text>
+    </g>
+    <g font-size="20" fill="#dfebfa">
+      <text x="1086" y="139">GND</text><text x="1086" y="320">GND</text>
+    </g>
+    <g stroke="#d9e9fc" fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M930 134h48l53-29M1038 134h34"/>
+      <circle cx="978" cy="134" r="4" fill="#d9e9fc"/><circle cx="1038" cy="134" r="4" fill="#d9e9fc"/>
+      <path d="M930 314h49M1030 314h42"/>
+      <circle cx="1005" cy="314" r="25" fill="#133449"/>
+      <path d="M992 314h7l10-9v18l-10-9M1015 307q7 7 0 14"/>
+    </g>
+    <text x="826" y="212" font-size="21" font-weight="bold">Push button</text>
+    <text x="826" y="241" font-size="18" fill="#acbed2">Reads LOW when pressed</text>
+    <text x="826" y="396" font-size="21" font-weight="bold">Active buzzer</text>
+    <text x="826" y="425" font-size="18" fill="#acbed2">HIGH while the button is held</text>
+  </g>
+</svg>
